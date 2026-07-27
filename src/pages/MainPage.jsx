@@ -1,17 +1,21 @@
-    import styled from 'styled-components';
-    import NavBar from '../components/NavBar';
-    import HomeTab from '../components/HomeTab';
-    import PostCard from '../components/PostCard';
-    import dummyData from "../data/dummy_data.js";
+import styled from 'styled-components';
+import NavBar from '../components/NavBar';
+import HomeTab from '../components/HomeTab';
+import PostCard from '../components/PostCard';
+import dummyData from "../data/dummy_data.js";
 
+import axios from 'axios';
+import { useEffect, useState } from 'react';
+import { transfromData } from '../transform.js';
+import client from "../api";
 
-    const HomeLayout = styled.div`
+const HomeLayout = styled.div`
     display: flex;
     margin: 0 auto;
     flex-flow: row wrap;
     `;
 
-    const PostLayout = styled.div`
+const PostLayout = styled.div`
     width: 100%;
     margin-top: 32px;
     margin-bottom: 16px;
@@ -24,7 +28,7 @@
     }
     `;
 
-    const PostGrid = styled.div`
+const PostGrid = styled.div`
     background-color: transparent;
     display: grid;
     padding: 0;
@@ -48,23 +52,43 @@
     }
     `;
 
-    function MainPage() {
+function MainPage() {
+
+    const [posts, setPosts] = useState([]);
+    const fetchData = async() =>{
+        try{
+            const res = await client.get('/');
+            console.log(res);
+            
+            const formattedDatas= res.data.map((item)=>transfromData(item));
+            setPosts(formattedDatas);
+        }
+        catch(error){
+            console.log(error);
+        }
+    };
+
+    useEffect(()=>{
+        fetchData();
+    },[]);
+
+
     return (
         <HomeLayout>
-        <NavBar isDetail={false}/>
-        <HomeTab/>
-        <PostLayout>
-            <PostGrid>
-            {dummyData.map((post) => (
-                    <PostCard 
-                        key={post.id} 
-                        post={post}   
-                    />
-                ))}
-            </PostGrid>
-        </PostLayout>
+            <NavBar isDetail={false} />
+            <HomeTab />
+            <PostLayout>
+                <PostGrid>
+                    {posts.map((post) => (
+                        <PostCard
+                            key={post.id}
+                            post={post}
+                        />
+                    ))}
+                </PostGrid>
+            </PostLayout>
         </HomeLayout>
     )
-    }
+}
 
-    export default MainPage
+export default MainPage

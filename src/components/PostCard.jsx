@@ -162,7 +162,7 @@ export default function PostCard({post}){
             <Post>
                 <PostTitle>{post.title}</PostTitle>
                 <PostSummary>
-                    <PostClamp>{post.summary}</PostClamp>
+                    <PostClamp>{post.content}</PostClamp>
                 </PostSummary>    
             </Post>
 
